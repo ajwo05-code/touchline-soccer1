@@ -36,3 +36,7 @@ Uses [three.js](https://threejs.org) (MIT, see `three.LICENSE.txt`). Do not comm
 ## Commentary voices
 
 The commentary in `talkdata.js` is synthetic speech made for this game with the Kokoro model (Apache-2.0). It is not a recording or an imitation of any real commentator.
+
+## Recorded commentator
+
+The game can also use a recorded commentator from your own file. Load a zip that holds `match-voice.bin` on the Game file screen, then choose Recorded or Built in under Settings. No recordings are included here.

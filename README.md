@@ -8,7 +8,7 @@ A 3D football game for iPhone, iPad and computers. Build a club, climb four divi
 2. Tap Share, then **Add to Home Screen**.
 3. Open it from the new icon. After the first visit it also works offline.
 
-Your club is saved on the device. To carry it to another copy, use **Options > Move your club**.
+Your club is saved on the device. To carry it to another copy, use **My profile > Move club**.
 
 ## Controls
 
@@ -28,6 +28,7 @@ There is no build step. Serve the folder with any web server, for example `pytho
 - `view.js`, `body.js` 3D drawing, player bodies and animation
 - `career.js`, `data.js` club, seasons and invented teams
 - `app.js` screens and controls
+- `scenes.js` the walk-out, handshakes and reaction shots
 - `audio.js`, `db.js` sound and optional game packs, read on the device only
 
 Uses [three.js](https://threejs.org) (MIT, see `three.LICENSE.txt`). Do not commit game packs or files from other games.

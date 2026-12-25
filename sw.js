@@ -1,5 +1,5 @@
 // Newest files when online, the saved copy when offline.
-const NAME = 'touchline-v1', FILES = ['./', 'style.css', 'three.min.js', 'data.js', 'db.js', 'career.js', 'match.js', 'body.js', 'view.js', 'audio.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
+const NAME = 'touchline-v2', FILES = ['./', 'style.css', 'three.min.js', 'data.js', 'db.js', 'career.js', 'match.js', 'body.js', 'view.js', 'audio.js', 'scenes.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('touchline-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -145,3 +145,4 @@ footer.load{display:grid;place-items:center;padding-top:5px;background:#12447a}f
 #toast{top:auto;bottom:calc(62px + var(--sb));transform:translate(-50%,20px);border-radius:0;font-size:14px;padding:9px 16px}#toast.on{transform:translate(-50%,0)}#app:not(.short) .hubg{max-height:680px;margin:auto}#app:not(.short) .sub .lr{height:44px}
 .k{isolation:isolate}#wipe{z-index:4}
 .tile .mn b{font-size:14px!important}
+.splash{position:fixed;inset:0;margin:0;border:0;background:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;width:100%;color:#fff;font:600 17px Montserrat,sans-serif;text-transform:uppercase;padding:0}.splash>b{align-self:center;letter-spacing:.06em;animation:tapin 1.6s ease-in-out infinite alternate}@keyframes tapin{from{opacity:.45}}@media (prefers-reduced-motion:reduce){.splash>b{animation:none}}

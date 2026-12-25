@@ -17,7 +17,7 @@ Your club is saved on the device. To carry it to another copy, use **My profile 
 | Left stick | Arrows or WASD | Run and aim | Run |
 | A | J | Shoot, hold for power | Slide tackle |
 | B | K | Pass, hold for longer | Hold to press |
-| C | L | Lob or cross | Switch player |
+| C | L | Lob or cross | Tap to switch player, hold to take over the keeper |
 | Double tap right side | Space | Skill move | |
 
 ## Files

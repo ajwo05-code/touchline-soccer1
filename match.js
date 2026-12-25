@@ -53,9 +53,25 @@
 
     // ---------- ball
     ballStep() {
-      const b = this.b; if (b.own) { const p = b.own, r = p.gk && p.hold ? .35 : .62 + .12 * Math.sin(this.t * 9), tx = p.x + Math.cos(p.f) * r, ty = p.y + Math.sin(p.f) * r, k = p.hold ? 1 : .34; b.x += (tx - b.x) * k; b.y += (ty - b.y) * k; b.z += ((p.hold ? 1.15 : .11) - b.z) * .4; b.vx = p.vx; b.vy = p.vy; b.vz = 0; return; }
+      const b = this.b; if (b.own) { const p = b.own; if (p.hold) { b.x = p.x + Math.cos(p.f) * .35; b.y = p.y + Math.sin(p.f) * .35; b.dr = null; } else this.dribble(p); b.z += ((p.hold ? 1.15 : .11) - b.z) * .4; b.vx = p.vx; b.vy = p.vy; b.vz = 0; return; }
+      b.dr = null;
       const px = b.x, py = b.y, pz = b.z; this.fly(b); this.posts(b, px, py, pz); this.net(b, px);
     }
+    // Close control. The ball only changes pace when a foot meets it, and each touch is timed to the stride:
+    // it runs ahead of the player, then the next foot catches it up. A sharp turn is a cut with the inside of the far foot.
+    dribble(p) {
+      const b = this.b, sp = H(p.vx, p.vy), run = clamp((sp - 1.5) / 4.5, 0, 1), rate = (p.dph || 0) / (2 * PI), dx = b.x - p.x, dy = b.y - p.y, d = H(dx, dy), at = Math.atan2(dy, dx), off = wrap(p.f - at);
+      const hit = (D, ft, cut) => { D.a0 = at; D.r0 = clamp(d, .3, 1.2); D.ft = ft; D.age = 0; D.s = 0; D.cut = cut; D.rest = 0; if (cut) { D.T = .13 + .1 * Math.abs(off) / PI; D.nx = ft; D.pk = 0; return; } // which foot next: every step at a jog, every other step flat out
+        D.T = 0; const want = .5 + run * .5; let bs = 9; for (const q of [0, 1]) for (const n of [0, 1]) { const c = ((.9 - p.ph / (2 * PI) - q * .5) % 1 + 1) % 1 + n; if (c > .28 && Math.abs(c - want) < bs) { bs = Math.abs(c - want); D.nx = q; D.cyc = c; } } D.pk = p.sk > .3 ? .05 : (.06 + .4 * run * run) * (1.2 - p.d.con * .004); this.say('dab', { v: sp, p }); };
+      let D = b.dr; if (!D || D.p !== p) { D = b.dr = { p }; hit(D, off > 0 ? 1 : 0, 1); D.T = .2; }
+      D.age += DT; const turn = Math.abs(off); if (!D.cut && turn > .7 && D.age > .12) hit(D, off > 0 ? 1 : 0, 1); else if (D.rest && sp > .7) hit(D, D.nx, 0);
+      if (!D.rest) { const was = D.s; D.s += D.T ? DT / D.T : Math.max(rate / D.cyc, sp < .7 ? DT / .4 : 0); D.left = D.s > was ? (1 - D.s) / (D.s - was) * DT : 9; }
+      const s = Math.min(1, D.s), e = D.cut ? s * s * (3 - 2 * s) : s, r1 = p.sk > .34 ? .48 : .47 + .2 * run, a1 = p.f + (D.nx ? -1 : 1) * .08 / r1, da = wrap(a1 - D.a0), bump = 4 * s * (1 - s), r = Math.max(.33, D.r0 + (r1 - D.r0) * e + D.pk * bump - (D.cut ? .2 * Math.abs(da) / PI * bump : 0)), a = D.a0 + da * e;
+      b.x = p.x + Math.cos(a) * r; b.y = p.y + Math.sin(a) * r;
+      if (D.s >= 1 && !D.rest) { if (sp < .7) { D.rest = 1; D.left = 9; } else { const ox = b.x - p.x, oy = b.y - p.y; hit(D, D.nx, 0); D.a0 = Math.atan2(oy, ox); D.r0 = H(ox, oy); } }
+    }
+    // how close a foot is to its touch, for the drawing: + right foot, - left foot, 0 to 1
+    touching() { const D = this.b.dr; if (!D || this.b.own !== D.p) return 0; const a = clamp(1 - D.age / (D.cut ? .17 : .1), 0, 1), z = D.cut ? 0 : clamp(1 - (D.left ?? 9) / .14, 0, 1); return a >= z ? (D.ft ? -a : a) : D.nx ? -z : z; }
     fly(b) {
       const v = H(b.vx, b.vy, b.vz), air = b.z > .13 || b.vz > .2;
       if (air) { const k = .0105 * v * DT; b.vx -= b.vx * k; b.vy -= b.vy * k; b.vz -= b.vz * k + g * DT; if (b.cu) { const a = b.cu * DT, x = b.vx; b.vx -= b.vy * a; b.vy += x * a; b.cu *= .992; } }
@@ -112,7 +128,8 @@
       const d = H(best.x - p.x, best.y - p.y); this.passTo(p, best, lob, lob ? clamp((want - d) * .6, 0, 9) : h > .42 ? 7 + h * 5 : 0, pe, h);
     }
     passTo(p, q, lob, lead, er, h = 0) { const b = this.b, d = H(q.x - p.x, q.y - p.y), T = lob ? .9 + d * .035 : d / 14, s = this.dir[p.t]; let tx = q.x + q.vx * T * .8 + s * lead, ty = q.y + q.vy * T * .8; tx = clamp(tx, -HL + 2, HL - 2); ty = clamp(ty, -HW + 1.5, HW - 1.5); lob ? this.loft(p, tx, ty, d > 26 ? .62 : .8, er) : this.ground(p, tx, ty, (lead ? 4.5 : 7.5) + h * 4, er); b.target = q; if (lead) { q.goX = tx; q.goY = ty; q.goT = this.t + 1.6; } }
-    skill(p) { p.sk = .9; p.skT = this.t; p.st = 'run'; const a = this.aimDir(p); p.f = a; const v = this.vmax(p) * 1.12; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; this.say('skill'); for (const q of this.teams[1 - p.t].ps) if (!q.out && H(q.x - p.x, q.y - p.y) < 2.6 && Math.random() < .35 + (p.d.con - q.d.tac) / 110) { q.cd = 1; q.vx *= .2; q.vy *= .2; q.beat = this.t + .7; } }
+    skill(p) { p.sk = .9; p.skT = this.t; p.st = 'run'; const a = this.aimDir(p), D = wrap(a - p.f); p.skK = Math.abs(D) > 1.9 ? 1 : 0; p.skD = p.skK ? D - 2 * PI * Math.sign(D) : D; p.f = a; // back on yourself: a spin over the ball; otherwise step-overs
+      const v = this.vmax(p) * 1.12; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; this.say('skill'); for (const q of this.teams[1 - p.t].ps) if (!q.out && H(q.x - p.x, q.y - p.y) < 2.6 && Math.random() < .35 + (p.d.con - q.d.tac) / 110) { q.cd = 1; q.vx *= .2; q.vy *= .2; q.beat = this.t + .7; } }
     slide(p) { const b = this.b, a = Math.atan2(b.y + b.vy * .22 - p.y, b.x + b.vx * .22 - p.x); p.st = 'slide'; p.tm = .95; p.f = a; const v = this.vmax(p) * 1.2; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; p.cd = 1.7; p.hitT = 0; this.say('slide'); }
 
     // ---------- team decisions
@@ -171,8 +188,8 @@
     // ---------- movement
     move(p) {
       if (p.st === 'slide') { p.vx *= .972; p.vy *= .972; } else if (p.st === 'dive') { p.vy *= p.tm < .5 ? .9 : .995; } else if (p.st !== 'run') { p.vx *= .9; p.vy *= .9; }
-      else { const dx = p.dx - p.x, dy = p.dy - p.y, d = H(dx, dy), has = this.b.own === p; let v = p.sp ? this.vmax(p, has) * p.sp : 0; if (p.beat > this.t) v *= .3; if (!p.man) v = Math.min(v, d * 3.2); p.man = 0; const tx = d > .05 ? dx / d * v : 0, ty = d > .05 ? dy / d * v : 0, man = p === this.ctl && p.t === this.human, ac = (11 + p.d.acc * .13) * DT * (man ? (has ? 1.4 : 1.25) : 1), ex = tx - p.vx, ey = ty - p.vy, e = H(ex, ey), k = e > ac ? ac / e : 1; p.vx += ex * k; p.vy += ey * k; const sp = H(p.vx, p.vy); let want = sp > .8 ? Math.atan2(p.vy, p.vx) : Math.atan2(this.b.y - p.y, this.b.x - p.x); if (has && sp <= .8) want = p.f; if (!has && sp < 2.4 && !(this.ctl === p)) want = Math.atan2(this.b.y - p.y, this.b.x - p.x); p.f = wrap(p.f + clamp(wrap(want - p.f), man ? -15 * DT : -11 * DT, man ? 15 * DT : 11 * DT)); p.en = clamp(p.en - (sp > 5.5 ? .0105 : sp > 3 ? .003 : -.002) * DT * (1.5 - p.d.sta / 100) * (6 / this.mins), .15, 1); }
-      p.x = clamp(p.x + p.vx * DT, -HL - 3, HL + 3); p.y = clamp(p.y + p.vy * DT, -HW - 2.5, HW + 2.5);
+      else { const dx = p.dx - p.x, dy = p.dy - p.y, d = H(dx, dy), has = this.b.own === p; let v = p.sp ? this.vmax(p, has) * p.sp : 0; if (p.beat > this.t) v *= .3; if (!p.man) v = Math.min(v, d * 3.2); p.man = 0; const tx = d > .05 ? dx / d * v : 0, ty = d > .05 ? dy / d * v : 0, man = p === this.ctl && p.t === this.human, ac = (11 + p.d.acc * .13) * DT * (man ? (has ? 1.4 : 1.25) : 1), ex = tx - p.vx, ey = ty - p.vy, e = H(ex, ey), k = e > ac ? ac / e : 1; p.vx += ex * k; p.vy += ey * k; const sp = H(p.vx, p.vy); let want = sp > .8 ? Math.atan2(p.vy, p.vx) : Math.atan2(this.b.y - p.y, this.b.x - p.x); if (has && p.sp && d > .3) want = Math.atan2(dy, dx); else if (has && sp <= .8) want = p.f; if (!has && sp < 2.4 && !(this.ctl === p)) want = Math.atan2(this.b.y - p.y, this.b.x - p.x); p.f = wrap(p.f + clamp(wrap(want - p.f), man ? -15 * DT : -11 * DT, man ? 15 * DT : 11 * DT)); p.en = clamp(p.en - (sp > 5.5 ? .0105 : sp > 3 ? .003 : -.002) * DT * (1.5 - p.d.sta / 100) * (6 / this.mins), .15, 1); }
+      p.x = clamp(p.x + p.vx * DT, -HL - 3, HL + 3); p.y = clamp(p.y + p.vy * DT, -HW - 2.5, HW + 2.5); const v = H(p.vx, p.vy); p.dph = v > .15 ? 2 * PI * v / (.85 + .36 * v) * DT : 0; p.ph += p.dph; p.pt = this.t;
     }
     separate() { const a = this.ps; for (let i = 0; i < a.length; i++) { const p = a[i]; if (p.out) continue; for (let j = i + 1; j < a.length; j++) { const q = a[j]; if (q.out) continue; const dx = q.x - p.x, dy = q.y - p.y, d = H(dx, dy); if (d < .62 && d > .001 && p.st === 'run' && q.st === 'run') { const k = (.62 - d) / d * .5, sp = p.d.str / (p.d.str + q.d.str); p.x -= dx * k * 2 * (1 - sp); p.y -= dy * k * 2 * (1 - sp); q.x += dx * k * 2 * sp; q.y += dy * k * 2 * sp; } } } }
     celebrate() { const b = this.b, c = this.gp; for (const p of this.ps) { if (p.out) continue; if (p === c) { const cx = this.gx(p.t) * .92, cy = 30 * (p.y >= 0 ? 1 : -1); p.dx = cx; p.dy = cy; p.sp = .85; p.cel = 1; } else if (p.t === this.gt && !p.gk) { p.dx = c.x - (p.i % 4 - 1.5); p.dy = c.y - (p.i % 3 - 1); p.sp = .8; } else { p.dx = p.x; p.dy = p.y; p.sp = 0; } this.move(p); } this.separate(); }
@@ -221,7 +238,7 @@
     }
     goal(t) { const b = this.b, l = b.shot && b.shot.p.t === t ? b.shot.p : b.last, og = l && l.t !== t && !(b.shot && b.shot.p.t === t); this.score[t]++; let p = l; if (og) { p = l; } this.gt = t; this.gp = og ? this.act(t)[9] || this.act(t)[1] : p; const as = !og && b.prev && b.prev.t === t && b.prev !== p ? b.prev : null, d = b.shot ? b.shot.d : 0; const G2 = { t, p: p.d, og, min: this.min(), as: as && as.d, d, wood: b.shot && b.shot.wood }; this.goals.push(G2); if (!og) p.gl++; if (t === this.human && !og) { this.longest = Math.max(this.longest, d); if (G2.wood) this.wood = 1; } this.say('goal', G2); if (this.mode !== 'match') return this.again(2.2); this.phase = 'goal'; this.ptm = 5.2; }
     min() { const m = Math.floor(this.clock / 60) + 1, e = this.half <= 2 ? this.half * 45 : 90 + (this.half - 2) * 15; return m > e ? e + '+' + (m - e) : '' + m; }
-    restart(type, t, x, y, wait, ex) { this.phase = 'dead'; this.ptm = wait; this.set = { type, t, x, y, ...ex }; this.b.own = null; this.ch = null; this.buf = null; this.b.off = null; }
+    restart(type, t, x, y, wait, ex) { this.phase = 'dead'; this.ptm = wait; this.set = { type, t, x, y, ...ex }; this.b.own = null; this.b.dr = null; this.ch = null; this.buf = null; this.b.off = null; }
     place() { // cut to the set piece
       const S = this.set, b = this.b, t = S.t, s = this.dir[t], T = this.teams[t]; Object.assign(b, { x: S.x, y: S.y, z: .11, vx: 0, vy: 0, vz: 0, cu: 0, own: null, last: null, prev: null, target: null, shot: null, off: null, net: 0, hit: null });
       for (const p of this.ps) { if (p.out) continue; p.st = 'run'; p.tm = 0; p.vx = p.vy = 0; p.hold = 0; p.cel = 0; p.nt = 0; p.cd = 0; p.goT = 0; const f = this.teams[p.t].sl[p.i], sd = this.dir[p.t], at = p.t === t, bx = S.x * sd, L = D.LINE[f[0]];

@@ -13,7 +13,14 @@
   function after() { A.fx = Object.keys(blobs).filter(n => /^(se|crowd)_/.test(n)).sort(); A.songs = Object.keys(blobs).filter(n => n.startsWith('music/')).sort(); A.has = A.fx.length + A.songs.length > 0 || !!blobs.db; own = {}; first(); }
   // open with a different song each time, picked at random
   function first() { const n = A.songs.length; if (!n) return; let was = ''; try { was = localStorage.getItem('touchline-song'); } catch (e) {} const l = A.songs.map((_, i) => i).filter(i => n < 2 || A.songs[i] !== was); track = l[Math.floor(Math.random() * l.length)]; try { localStorage.setItem('touchline-song', A.songs[track]); } catch (e) {} if (playing) A.music(0); A.music(1); }
-  A.unlock = function () { if (!ac) { ac = new (window.AudioContext || webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); crowdG = ac.createGain(); crowdG.gain.value = 0; crowdG.connect(out); } if (ac.state !== 'running') ac.resume().catch(() => {}); };
+  // Play with the iPhone's silent switch on: tell iOS this is media, like a music app. Versions without that setting
+  // get the older way, a looping silent track, which moves the page's sound to the media channel.
+  let hush; const media = () => { const s = navigator.audioSession; if (s) { try { if (s.type !== 'playback') s.type = 'playback'; } catch (e) {} return; }
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return;
+    if (!hush) { const n = 8000, d = new DataView(new ArrayBuffer(44 + n)), w = (o, t) => { for (let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); }; w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true); for (let i = 44; i < 44 + n; i++) d.setUint8(i, 128); hush = new Audio(URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }))); hush.loop = true; hush.setAttribute('playsinline', ''); }
+    if (hush.paused && !document.hidden) hush.play().catch(() => {}); };
+  media();
+  A.unlock = function () { media(); if (!ac) { ac = new (window.AudioContext || webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); crowdG = ac.createGain(); crowdG.gain.value = 0; crowdG.connect(out); } if (ac.state !== 'running') ac.resume().catch(() => {}); };
   const decode = async b => { const a = await b.arrayBuffer(); return new Promise((ok, no) => ac.decodeAudioData(a, ok, no)); };
   const nameFor = slot => { const d = SLOTS.find(s => s[0] === slot)[2]; return A.map[slot] ?? d; };
   async function buf(slot) { const n = nameFor(slot); if (n && n !== 'own' && blobs[n]) { if (!own[n]) own[n] = decode(blobs[n]).catch(() => null); const b = await own[n]; if (b) return b; } return bufs[slot] || (bufs[slot] = make(slot)); }
@@ -37,5 +44,5 @@
     if (!items.length) throw Error('No sounds or players were found in that file.'); items.forEach(([k, b]) => blobs[k] = b); let kept = true; note(`Saving ${items.length} sounds`); try { for (const [k, b] of items) await tx('readwrite', s => s.put(b, k)); } catch (e) { kept = false; } A.music(0); after(); await A.database(); A.ready(); A.music(1); return { db: items.some(i => i[0] === 'db'), fx: items.filter(i => /^(se|crowd)_/.test(i[0])).length, songs: items.filter(i => i[0].startsWith('music/')).length, kept }; };
   A.database = async () => { if (!blobs.db) return false; try { G.D.install(JSON.parse(await blobs.db.text())); return true; } catch (e) { console.error(e); return false; } };
   A.clear = async () => { A.music(0); blobs = {}; if (mEl) { mEl.removeAttribute('src'); mEl.dataset.n = ''; } try { await tx('readwrite', s => s.clear()); } catch (e) {} after(); A.music(1); };
-  A.songs = []; A.fx = []; A.nameFor = nameFor; document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { ac.suspend(); mEl && mEl.pause(); } else { ac.resume(); if (playing && mEl && mEl.src) mEl.play().catch(() => {}); } }); G.Snd = A;
+  A.songs = []; A.fx = []; A.nameFor = nameFor; document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { ac.suspend(); mEl && mEl.pause(); hush && hush.pause(); } else { media(); ac.resume().catch(() => {}); if (playing && mEl && mEl.src) mEl.play().catch(() => {}); } }); G.Snd = A;
 })(window);

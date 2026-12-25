@@ -32,3 +32,7 @@ There is no build step. Serve the folder with any web server, for example `pytho
 - `audio.js`, `db.js` sound and optional game packs, read on the device only
 
 Uses [three.js](https://threejs.org) (MIT, see `three.LICENSE.txt`). Do not commit game packs or files from other games.
+
+## Commentary voices
+
+The commentary in `talkdata.js` is synthetic speech made for this game with the Kokoro model (Apache-2.0). It is not a recording or an imitation of any real commentator.

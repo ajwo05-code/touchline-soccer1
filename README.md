@@ -1,0 +1,33 @@
+# Touchline Soccer
+
+A 3D football game for iPhone, iPad and computers. Build a club, climb four divisions and play matches with an on-screen stick and three buttons. All teams, players, art and built-in sounds are original.
+
+## Play on an iPhone or iPad
+
+1. Open https://ajwo05-code.github.io/touchline-soccer1/ in Safari.
+2. Tap Share, then **Add to Home Screen**.
+3. Open it from the new icon. After the first visit it also works offline.
+
+Your club is saved on the device. To carry it to another copy, use **Options > Move your club**.
+
+## Controls
+
+| Touch | Keyboard | With the ball | Defending |
+| --- | --- | --- | --- |
+| Left stick | Arrows or WASD | Run and aim | Run |
+| A | J | Pass, hold for longer | Hold to press |
+| B | K | Shoot, hold for power | Slide tackle |
+| C | L | Lob or cross | Switch player |
+| Double tap right side | Space | Skill move | |
+
+## Files
+
+There is no build step. Serve the folder with any web server, for example `python3 -m http.server`.
+
+- `match.js` rules, ball physics and computer players
+- `view.js`, `body.js` 3D drawing, player bodies and animation
+- `career.js`, `data.js` club, seasons and invented teams
+- `app.js` screens and controls
+- `audio.js`, `db.js` sound and optional game packs, read on the device only
+
+Uses [three.js](https://threejs.org) (MIT, see `three.LICENSE.txt`). Do not commit game packs or files from other games.

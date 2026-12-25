@@ -1,0 +1,11 @@
+# Game packs and original game files stay on your own device
+*.zip
+*.ipa
+*.ogg
+*.mp3
+*.m4a
+*.wav
+*.caf
+players.json
+.DS_Store
+node_modules/

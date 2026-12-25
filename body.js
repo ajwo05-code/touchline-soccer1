@@ -31,15 +31,18 @@
     }
     return d;
   }
-  const EYE = [.0315, 1.684, .0685];
+  const EYE = [.0315, 1.684, .0672];
   function sdHead(X, y, z) {
-    const x = Math.abs(X); let d = ell(x, y, z, 0, 1.708, -.008, .0755, .094, .096); d = smin(d, ell(x, y, z, 0, 1.64, .02, .058, .07, .068), .05); d = smin(d, ell(x, y, z, 0, 1.588, .062, .024, .02, .022), .035); d = smin(d, cone(x, y, z, .052, 1.622, .0, .018, 1.584, .055, .016, .014), .03);
-    d = smin(d, ell(x, y, z, .046, 1.664, .052, .022, .016, .022), .025); d = smin(d, ell(x, y, z, .027, 1.704, .078, .028, .009, .011), .018);
-    d = smax(d, -ell(x, y, z, .032, 1.685, .096, .02, .0125, .017), .016); d = Math.min(d, hyp(x - EYE[0], y - EYE[1], z - EYE[2]) - .0142); d = smin(d, ell(x, y, z, .032, 1.6925, .0765, .018, .0045, .0085), .006);
-    d = smin(d, cone(x, y, z, 0, 1.7, .08, 0, 1.655, .1, .007, .0105), .014); d = smin(d, hyp(x - .0095, y - 1.651, z - .092) - .0082, .008);
-    let m = smin(ell(x, y, z, 0, 1.6235, .083, .022, .0055, .009), ell(x, y, z, 0, 1.613, .082, .018, .006, .009), .003); d = smin(d, m, .008); d = smax(d, -cone(x, y, z, 0, 1.6185, .0945, .022, 1.6175, .0835, .0014, .001), .003);
-    let e = ell(x - (y - 1.68) * .12, y, z, .079, 1.678, -.012, .0085, .031, .019); e = smax(e, -ell(x, y, z, .0885, 1.682, -.006, .006, .018, .01), .006); d = smin(d, e, .008);
-    return smin(d, cone(x, y, z, 0, 1.5, -.012, 0, 1.6, .002, .056, .054), .03);
+    const x = Math.abs(X); let d = ell(x, y, z, 0, 1.714, -.012, .0755, .088, .094); d = smin(d, ell(x, y, z, 0, 1.692, .034, .063, .062, .054), .04); // skull and forehead
+    d = smin(d, ell(x, y, z, 0, 1.632, .022, .05, .052, .058), .045); d = smin(d, cone(x, y, z, .056, 1.636, -.008, .02, 1.584, .06, .0145, .0135), .024); d = smin(d, ell(x, y, z, 0, 1.5835, .069, .02, .0165, .017), .022); // jaw and chin
+    d = smin(d, ell(x, y, z, .048, 1.662, .049, .018, .012, .018), .026); // cheekbone
+    d = smin(d, cone(x, y, z, .012, 1.7035, .0885, .046, 1.7045, .066, .0085, .007), .013); // brow
+    d = smax(d, -ell(x, y, z, .0325, 1.6855, .0965, .0195, .0115, .019), .012); d = Math.min(d, hyp(x - EYE[0], y - EYE[1], z - EYE[2]) - .0136);
+    d = smin(d, cone(x, y, z, .0195, 1.6885, .0795, .045, 1.6895, .0705, .0036, .0036), .0045); d = smin(d, cone(x, y, z, .021, 1.6785, .079, .044, 1.6795, .0705, .0028, .003), .005); // lids
+    d = smin(d, cone(x, y, z, 0, 1.6985, .0855, 0, 1.6575, .1045, .0055, .0088), .011); d = smin(d, ell(x, y, z, .0115, 1.6535, .092, .0078, .0068, .0098), .007); d = smax(d, -ell(x, y, z, .0062, 1.6478, .1, .0034, .0022, .0045), .003); // nose
+    d = smin(d, ell(x, y, z, 0, 1.6215, .073, .027, .02, .0175), .016); let m = smin(ell(x, y, z, .006, 1.6245, .0885, .0165, .0044, .0062), ell(x, y, z, 0, 1.614, .0885, .0165, .0056, .0068), .002); d = smin(d, m, .006); d = smax(d, -cone(x, y, z, 0, 1.6192, .0975, .0235, 1.618, .083, .0013, .0009), .0025); // mouth
+    let e = ell(x - (y - 1.68) * .14, y, z + (x - .079) * .5, .0785, 1.6795, -.012, .0075, .0305, .0185); e = smax(e, -ell(x, y, z, .0885, 1.683, -.007, .0065, .02, .0105), .005); e = smin(e, ell(x, y, z, .0815, 1.679, -.001, .0035, .006, .0035), .004); d = smin(d, e, .007);
+    d = smin(d, cone(x, y, z, 0, 1.5, -.016, 0, 1.612, -.006, .055, .051), .026); d = smin(d, cone(x, y, z, .02, 1.505, .032, .052, 1.625, -.018, .0085, .0095), .018); return smin(d, ell(x, y, z, 0, 1.553, .047, .0085, .012, .009), .014); // neck, its muscles, the throat
   }
   const nz = (x, y, z) => Math.sin(x * 97 + Math.sin(y * 61) * 2) * Math.sin(y * 83 + z * 40) * Math.sin(z * 91 + Math.sin(x * 70) * 2);
   const line = z => mix(1.6, 1.742, sst(-.07, .062, z)); // hairline: low at the nape, high on the forehead
@@ -48,7 +51,12 @@
     (X, y, z) => { const x = Math.abs(X), d = skull(x, y, z, .007 + sst(1.72, 1.8, y) * .007) - nz(X, y, z) * .0016; return smax(d, (line(z) + sst(.05, .075, x) * -.03 * sst(-.02, .05, z) - y) * .8, .008); },
     (X, y, z) => { const x = Math.abs(X), d = ell(x, y, z, 0, 1.742, -.02, .122, .112, .128) - nz(X * 1.3, y * 1.3, z * 1.3) * .006; return smax(d, (line(z) + .004 - y) * .8, .02); },
     (X, y, z) => { const x = Math.abs(X), d = smin(skull(x, y, z, .005), ell(x, y, z, 0, 1.79, .012, .052, .034, .078), .02) - nz(X, y * .4, z) * .003; return smax(d, (line(z) + sst(.05, .075, x) * -.03 * sst(-.02, .05, z) - y) * .8, .007); },
-    (X, y, z) => { const x = Math.abs(X); let d = skull(x, y, z, .013) - nz(X * 1.4, y * .2, z) * .003; d = smin(smax(d, (line(z) - y) * .8, .008), ell(x, y, z, 0, 1.62, -.062, .074, .1, .04) - nz(X * 1.4, y * .2, z) * .004, .03); d = smin(d, ell(x, y, z, .07, 1.66, -.02, .018, .06, .03), .02); return smax(d, z - .07 - sst(1.7, 1.76, y) * .06, .01); }];
+    (X, y, z) => { const x = Math.abs(X); let d = skull(x, y, z, .013) - nz(X * 1.4, y * .2, z) * .003; d = smin(smax(d, (line(z) - y) * .8, .008), ell(x, y, z, 0, 1.62, -.062, .074, .1, .04) - nz(X * 1.4, y * .2, z) * .004, .03); d = smin(d, ell(x, y, z, .07, 1.66, -.02, .018, .06, .03), .02); return smax(d, z - .07 - sst(1.7, 1.76, y) * .06, .01); },
+    // short sides with a brushed top; twists; short sides with curls; tied back
+    (X, y, z) => { const x = Math.abs(X); let d = skull(x, y, z, .003); const top = ell(x, y, z, 0, 1.782, .008, .06, .034, .088) - Math.sin(z * 150 + Math.sin(X * 90) * .8) * .0022 - nz(X, y, z) * .002; d = smin(d, top, .012); return smax(d, (line(z) + sst(.05, .075, x) * -.02 * sst(-.02, .05, z) - y) * .8, .006); },
+    (X, y, z) => { const x = Math.abs(X); let d = skull(x, y, z, .006) ; const a = Math.atan2(X, z + .02), v = Math.max(Math.abs(Math.sin(a * 7)), 0), w = Math.abs(Math.sin(y * 95 + Math.round(a * 7 / 3.14159) * 1.3)); d -= .013 * Math.pow(v, .6) * (.55 + .45 * w); return smax(d, (line(z) - .012 * v - y) * .8, .006); },
+    (X, y, z) => { const x = Math.abs(X); let d = skull(x, y, z, .003); d = smin(d, ell(x, y, z, 0, 1.783, -.004, .069, .042, .083) - nz(X * 1.15, y * 1.15, z * 1.15) * .0065, .01); return smax(d, (line(z) + sst(.05, .075, x) * -.02 * sst(-.02, .05, z) - y) * .8, .007); },
+    (X, y, z) => { const x = Math.abs(X); let d = skull(x, y, z, .0065) - Math.abs(Math.sin(X * 210)) * .0014; d = smax(d, (line(z) + sst(.05, .075, x) * -.03 * sst(-.02, .05, z) - y) * .8, .007); return smin(d, ell(x, y, z, 0, 1.757, -.112, .026, .028, .026) - nz(X, y, z) * .002, .012); }];
 
   // surface nets: one vertex per crossed cell, then pulled onto the true surface
   function net(f, a, b, h) {
@@ -58,7 +66,7 @@
     for (let k = 0; k < nz2 - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { let m = 0; const g = []; for (let c = 0; c < 8; c++) { g[c] = F[id(i + C[c][0], j + C[c][1], k + C[c][2])]; if (g[c] < 0) m |= 1 << c; } if (m === 0 || m === 255) continue; let x = 0, y = 0, z = 0, q = 0; for (let c = 0; c < 8; c++) for (const e of [1, 2, 4]) { if (c & e) continue; const o = c | e; if ((g[c] < 0) === (g[o] < 0)) continue; const t = g[c] / (g[c] - g[o]); x += C[c][0] + (e === 1 ? t : 0); y += C[c][1] + (e === 2 ? t : 0); z += C[c][2] + (e === 4 ? t : 0); q++; } V[id(i, j, k)] = P.length / 3; P.push(a[0] + (i + x / q) * h, a[1] + (j + y / q) * h, a[2] + (k + z / q) * h); }
     const quad = (p, q, r, s, fl) => { if (p < 0 || q < 0 || r < 0 || s < 0) return; fl ? I.push(p, q, r, p, r, s) : I.push(p, r, q, p, s, r); };
     for (let k = 1; k < nz2 - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const s = F[id(i, j, k)] < 0; if (s !== F[id(i + 1, j, k)] < 0) quad(V[id(i, j - 1, k - 1)], V[id(i, j, k - 1)], V[id(i, j, k)], V[id(i, j - 1, k)], s); if (s !== F[id(i, j + 1, k)] < 0) quad(V[id(i - 1, j, k - 1)], V[id(i - 1, j, k)], V[id(i, j, k)], V[id(i, j, k - 1)], s); if (s !== F[id(i, j, k + 1)] < 0) quad(V[id(i - 1, j - 1, k)], V[id(i, j - 1, k)], V[id(i, j, k)], V[id(i - 1, j, k)], s); }
-    const N = new Float32Array(P.length), A = new Float32Array(P.length / 3), e = Math.min(.004, h * .4); for (let i = 0; i < P.length; i += 3) { let x = P[i], y = P[i + 1], z = P[i + 2], gx, gy, gz, l; for (let it = 0; it < 2; it++) { gx = f(x + e, y, z) - f(x - e, y, z); gy = f(x, y + e, z) - f(x, y - e, z); gz = f(x, y, z + e) - f(x, y, z - e); l = hyp(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; const d = cl(f(x, y, z), -h * .5, h * .5) * (it ? .5 : .8); if (it < 1) { x -= gx * d; y -= gy * d; z -= gz * d; } } P[i] = x; P[i + 1] = y; P[i + 2] = z; N[i] = gx; N[i + 1] = gy; N[i + 2] = gz; let o = 0, w = 1; for (const s of [.012, .03, .06, .1]) { o += Math.max(0, s - f(x + gx * s, y + gy * s, z + gz * s)) * w; w *= .6; } A[i / 3] = cl(1 - o * 9, .18, 1); }
+    const N = new Float32Array(P.length), A = new Float32Array(P.length / 3), e = Math.min(.004, h * .4); for (let i = 0; i < P.length; i += 3) { let x = P[i], y = P[i + 1], z = P[i + 2], gx, gy, gz, l; for (let it = 0; it < 2; it++) { gx = f(x + e, y, z) - f(x - e, y, z); gy = f(x, y + e, z) - f(x, y - e, z); gz = f(x, y, z + e) - f(x, y, z - e); l = hyp(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; const d = cl(f(x, y, z), -h * .5, h * .5) * (it ? .5 : .8); if (it < 1) { x -= gx * d; y -= gy * d; z -= gz * d; } } P[i] = x; P[i + 1] = y; P[i + 2] = z; N[i] = gx; N[i + 1] = gy; N[i + 2] = gz; let o = 0, w = 1; for (const s of [.012, .03, .06, .1]) { o += Math.max(0, s - f(x + gx * s, y + gy * s, z + gz * s)) * w; w *= .6; } A[i / 3] = cl(1 - o * (f === sdHead ? 5.5 : 9), f === sdHead ? .42 : .18, 1); }
     return { P, N, A, I };
   }
 
@@ -76,6 +84,7 @@
     g.setAttribute('position', new T3.Float32BufferAttribute(m.P, 3)); g.setAttribute('normal', new T3.BufferAttribute(m.N, 3)); g.setAttribute('ao', new T3.BufferAttribute(m.A, 1)); g.setAttribute('bi', new T3.BufferAttribute(bi, 4)); g.setAttribute('bw', new T3.BufferAttribute(bw, 4)); g.setIndex(m.I); return g;
   }
   const BB = [[-.7, -.03, -.2], [.7, 1.6, .24]], HB = [[-.11, 1.5, -.13], [.11, 1.83, .13]], AB = [[-.15, 1.48, -.17], [.15, 1.88, .13]];
-  const shape = hi => ({ body: geo(net(sdBody, BB[0], BB[1], hi ? .0125 : .026), 0), head: geo(net(sdHead, HB[0], HB[1], hi ? .0052 : .0145), 1), hair: HAIR.map(f => f && geo(net(f, AB[0], AB[1], hi ? .0075 : .015), 2)) });
+  // three levels: 0 far away, 1 near in live play, 2 filmed close up. Hair shapes 5 to 8 belong to 1, 2, 3 and 4
+  const shape = l => ({ body: geo(net(sdBody, BB[0], BB[1], [.026, .0175, .0125][l]), 0), head: geo(net(sdHead, HB[0], HB[1], [.0125, .0085, .0046][l]), 1), hair: HAIR.map(f => f && geo(net(f, AB[0], AB[1], [.0145, .0105, .0066][l]), 2)) });
   G.Body = { shape, NB, SH, UA, FA, HIPX, KN, AN, ARM: Math.atan2(AD[0], -AD[1]), sst, mix, cl };
 })(typeof window !== 'undefined' ? window : globalThis);

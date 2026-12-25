@@ -40,3 +40,9 @@ The commentary in `talkdata.js` is synthetic speech made for this game with the 
 ## Recorded commentator
 
 The game can also use a recorded commentator from your own file. Load a zip that holds `match-voice.bin` on the Game file screen, then choose Recorded or Built in under Settings. No recordings are included here.
+
+## VS Attack
+
+Ninety seconds of attacking chances against a computer rival. Win coins and rank points for your club.
+
+The stadium announcer says the names of the clubs that come with the game. A zip with `club-names.bin`, loaded on the Game file screen, adds more.

@@ -1,6 +1,6 @@
 // Short filmed moments: the walk-out, line-up, handshakes and reactions. Each shot gives a frame of player positions and a camera.
 (function (G) {
-  const P = 11, N = 23, PI = Math.PI, HL = 52.5, HW = 34;
+  const P = 12, N = 23, PI = Math.PI, HL = 52.5, HW = 34;
   const none = () => { const f = new Float32Array(4 + N * P); for (let i = 0; i < N; i++) f[4 + i * P + 9] = 1; f[1] = -300; return f; };
   const put = (f, i, x, y, a, v = 0, st = 0, ph = 0) => f.set([x, y, a, v, st, 1, 0, 0, ph, 0, 1], 4 + i * P);
   const step = (t, v) => t * 2 * PI * v / (.85 + .36 * v);

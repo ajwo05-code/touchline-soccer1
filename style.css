@@ -144,3 +144,4 @@ footer.load{display:grid;place-items:center;padding-top:5px;background:#12447a}f
 .short .ms td{padding:2px!important;line-height:1.35}.short .money td{padding:5px!important}
 #toast{top:auto;bottom:calc(62px + var(--sb));transform:translate(-50%,20px);border-radius:0;font-size:14px;padding:9px 16px}#toast.on{transform:translate(-50%,0)}#app:not(.short) .hubg{max-height:680px;margin:auto}#app:not(.short) .sub .lr{height:44px}
 .k{isolation:isolate}#wipe{z-index:4}
+.tile .mn b{font-size:14px!important}

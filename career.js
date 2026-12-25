@@ -22,7 +22,7 @@
   function create(o) { // name, short, kit, away, badge, captain
     S = { v: 1, t: Date.now(), club: { n: o.n, s: o.s, kit: o.kit, away: o.away, badge: o.badge }, coins: 100, stad: 0, squad: [], form: '4-4-2', xi: [], cap: 0, season: 0, div: 3, divs: { 0: [], 1: [], 2: [], 3: [] }, taken: {}, nid: 90000, fans: 50, feats: {}, news: [], honours: [],
       st: { signed: 0, free: 0, maxBuy: 0, gf: 0, ga: 0, w: 0, d: 0, l: 0, longest: 0, hat: 0, wood: 0, gkg: 0, champ: [0, 0, 0, 0], cups: 0, intl: 0, star: 0, dev: 0, dbl: 0, inv: 0, gd50: 0, nored: 0, allobj: 0, stad: 0, trained: 0, earned: 0, spent: 0, best: 0 }, quali: 0 };
-    S.db = o.db ? 1 : 0; D.use(S.db); D.TEAMS.forEach(t => { if (t.d >= 0) S.divs[t.d].push(t.id); });
+    S.db = o.db ? D.cur || D.real : 0; D.use(S.db); D.TEAMS.forEach(t => { if (t.d >= 0) S.divs[t.d].push(t.id); });
     const r = rng(Date.now() & 0xffffff);
     ['GK', 'LB', 'CB', 'CB', 'RB', 'LM', 'CM', 'CM', 'RM', 'ST', 'ST', 'GK', 'CB', 'LB', 'DM', 'AM', 'ST'].forEach((pos, i) => { let p = D.makePlayer(r, S.nid++, pos, i > 10 ? 47 : 52); if (D.frees) { const lo = i > 10 ? 43 : 48, l = D.frees.filter(x => x.pos === pos && x.o >= lo && x.o <= lo + 7 && !S.taken[x.id]); if (l.length) { p = Object.assign({}, D.pick(r, l)); S.taken[p.id] = 1; } } p.num = [1, 3, 5, 6, 2, 11, 8, 4, 7, 10, 9, 13, 12, 14, 15, 16, 17][i]; S.squad.push(p); });
     S.taken[o.captain.id] = 1; if (o.captain.pid) S.taken['p' + o.captain.pid] = 1; const c = Object.assign({}, o.captain, { num: 18, id: S.nid++ }); S.squad.push(c); S.cap = c.id; auto(); newSeason(); save(); return S;
